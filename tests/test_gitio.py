@@ -98,6 +98,12 @@ def test_commit_date_leaves_other_offsets_alone(tmp_path):
     assert gitio.commit_date(path, "main").endswith("-08:00")
 
 
+def test_short_hash_is_gits_own_abbreviation(repo):
+    """An annotated tag answers with its commit, not the tag object."""
+    expected = git(repo, "rev-parse", "--short", "v0.1.0^{commit}")
+    assert gitio.short_hash(repo, "v0.1.0") == expected
+
+
 def test_run_git_raises_with_gits_own_stderr(repo):
     with pytest.raises(gitio.GitError) as failure:
         gitio.run_git(["log", "-1", "nosuchref"], cwd=repo)

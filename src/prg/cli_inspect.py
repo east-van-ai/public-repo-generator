@@ -53,12 +53,12 @@ def run(source, args):
         source, args.start, args.end, args.tz, args.time
     )
 
-    report.page(
+    report.values(
         [
             ("author", report.identity(ingredients.identity, NO_IDENTITY)),
             ("signing", report.signing(ingredients.signing)),
             ("timezone", args.tz),
             ("time", args.time.isoformat()),
-        ],
-        commits,
+        ]
     )
+    report.releases(commits)

@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [0.4.5] - 2026-12-16
+
+### Changed
+
+- `generate --commit` prints its release table after the build, not before, and
+  each line leads with the public commit's abbreviated hash.
+- The licence is declared as the SPDX expression `MIT`.
+
 ## [0.4.4] - 2026-09-28
 
 ### Changed

@@ -148,6 +148,23 @@ def test_one_commit_per_release_oldest_first(repo, tmp_path, capsys):
     assert log(target, "%s") == ["v0.1.0", "v0.2.0"]
 
 
+def test_a_build_leads_each_release_with_its_public_hash(repo, tmp_path, capsys):
+    """The hash names the commit in the target, not the one in the source."""
+    target, lines = build(repo, tmp_path, capsys)
+
+    assert [line.split()[:2] for line in table(lines)] == [
+        [git(target, "rev-parse", "--short", "v0.2.0"), "v0.2.0"],
+        [git(target, "rev-parse", "--short", "v0.1.0"), "v0.1.0"],
+    ]
+
+
+def test_a_dry_run_prints_no_hash_column(repo, tmp_path, capsys):
+    """No commit was made, so there is no hash to lead with."""
+    lines = generate(repo, tmp_path / "public", capsys)
+
+    assert [line.split()[0] for line in table(lines)] == ["v0.2.0", "v0.1.0"]
+
+
 def test_a_release_holds_the_files_its_tag_held(churn_repo, tmp_path, capsys):
     """The whole tree crosses over, not a summary of it."""
     target, _ = build(churn_repo, tmp_path, capsys)
@@ -259,7 +276,7 @@ def test_both_dates_carry_the_uniform_stamp(repo, tmp_path, capsys):
     target, lines = build(repo, tmp_path, capsys)
 
     for line in table(lines):
-        name, stamp = line.split()
+        _, name, stamp = line.split()
         assert git(target, "log", "-1", "--format=%aI", name) == stamp
         assert git(target, "log", "-1", "--format=%cI", name) == stamp
 
@@ -404,11 +421,15 @@ def test_the_release_range_reaches_the_build(repo, tmp_path, capsys):
 
 
 def test_the_dry_run_and_the_build_print_the_same_table(repo, tmp_path, capsys):
-    """The preview is the build's own plan, not a second description of it."""
+    """The preview is the build's own plan, not a second description of it.
+
+    The build's table differs by the hash leading each line, and by nothing
+    else.
+    """
     preview = generate(repo, tmp_path / "preview", capsys)
     real = generate(repo, tmp_path / "public", capsys, "--commit")
 
-    assert table(preview) == table(real)
+    assert table(preview) == [line.split("  ", 1)[1] for line in table(real)]
 
 
 def test_the_target_keeps_the_identity_in_its_own_config(repo, tmp_path, capsys):

@@ -98,6 +98,10 @@ preview cannot drift from the build it previews. Nothing is extracted, so it
 says nothing about which files would ship. What it checks is every ingredient
 the build needs.
 
+The real build adds one thing: each line of its table leads with the public
+commit's hash. That hash exists only once the commit does. So `--commit` prints
+its table after the build, and a build that stops part-way prints none.
+
 ### The verdict is not the report
 
 With an identity missing, all three print the same page. The exit code is what

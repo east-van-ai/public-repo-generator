@@ -506,7 +506,10 @@ def reconstruct(build, commits, identity, signing):
     as it stands. The `try` wraps the loop rather than its body: every step
     inside re-raises, so the first failure ends the build either way, and the
     loop variable is still bound to the release that failed.
+
+    Returns each public commit's abbreviated hash, in the order of `commits`.
     """
+    hashes = []
     try:
         os.makedirs(build.target)
         gitio.init(build.target, PUBLIC_BRANCH)
@@ -524,5 +527,8 @@ def reconstruct(build, commits, identity, signing):
             gitio.stage_all(build.target)
             gitio.commit(build.target, commit.message, commit.stamp, identity, signing)
             gitio.tag(build.target, commit.name)
+            hashes.append(gitio.short_hash(build.target, "HEAD"))
     except (gitio.GitError, sanitizer.SanitizeError, OSError) as failure:
         raise errors.RuntimeFailure(f"stopped at {commit.name}: {failure}") from failure
+
+    return hashes

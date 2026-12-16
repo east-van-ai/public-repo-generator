@@ -132,6 +132,25 @@ prg generate <source-repository> <destination-repository> --commit
 Dry run is the default. Without `--commit`, `prg` reports the plan it would carry
 out and writes nothing.
 
+With `--commit`, it builds, then lists each release beside the public commit it
+became:
+
+```text
+$ prg generate src public-repo --author "Jim Doe <jim.doe@example.com>" --no-sign --commit
+author    Jim Doe <jim.doe@example.com>
+signing   none, commits will not be signed
+timezone  local
+time      12:00:00
+target    public-repo
+
+911d2e6  v0.2.0  2026-08-21T12:00:00-07:00  config files can be split across directories
+45f1dc8  v0.1.1  2026-07-09T12:00:00-07:00  v0.1.1
+c069fd9  v0.1.0  2026-06-18T12:00:00-07:00  v0.1.0
+
+3 releases.
+Committed to public-repo.
+```
+
 ## The idea in one picture
 
 ```text
@@ -162,9 +181,9 @@ the built-in help, and the documents beside this one.
 prints that command's full reference: every option, release selection, sanitizing,
 Git metadata, and signing.
 
-* [CLI](docs/CLI.md): overview of the command-line interface
-* [Design](docs/DESIGN.md): design decisions, behaviour, and technical details
-* [Changelog](CHANGELOG.md): project history and releases
+- [CLI](docs/CLI.md): overview of the command-line interface
+- [Design](docs/DESIGN.md): design decisions, behaviour, and technical details
+- [Changelog](CHANGELOG.md): project history and releases
 
 ## Use of AI
 

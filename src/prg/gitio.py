@@ -443,3 +443,12 @@ def tag(path, name):
     commit's own.
     """
     run_git(["tag", name], cwd=path)
+
+
+def short_hash(path, rev):
+    """Return the abbreviated hash of the commit at `rev`.
+
+    Git's `--short` rather than a fixed slice: seven characters, or more where
+    seven would name two objects in this repo.
+    """
+    return run_git(["rev-parse", "--short", f"{rev}^{{commit}}"], cwd=path)

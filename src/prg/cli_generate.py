@@ -46,6 +46,8 @@ at all, a lightweight tag included. A marker for a release outside `--start`
 and `--end` is ignored.
 
 The table reads newest first. The build lays the commits down oldest first.
+With `--commit` the table prints after the build, each line led by the public
+commit's hash.
 """
 
 from prg import errors, generator, report
@@ -68,7 +70,8 @@ def run(source, target, args):
 
     Both modes print the same page, because both modes work from the same plan
     and the same checks. `--commit` is the only thing that turns it into a
-    repo.
+    repo. Its table waits for the build, since a public commit's hash exists
+    only once the commit does.
 
     A missing ingredient does not cut the page short. Everything prints, and
     the failures come last, so one run names all of them instead of one per
@@ -98,16 +101,22 @@ def run(source, target, args):
     )
     commits = generator.plan(build)
 
-    report.page(
+    report.values(
         [
             ("author", report.identity(ingredients.identity, NO_IDENTITY)),
             ("signing", report.signing(ingredients.signing)),
             ("timezone", args.tz),
             ("time", args.time.isoformat()),
             ("target", str(target)),
-        ],
-        commits,
+        ]
     )
+
+    hashes = None
+    if build.commit and not ingredients.failures:
+        hashes = generator.reconstruct(
+            build, commits, ingredients.identity, ingredients.signing
+        )
+    report.releases(commits, hashes)
 
     if ingredients.failures:
         raise errors.ReadinessError(
@@ -118,5 +127,4 @@ def run(source, target, args):
         print("Dry run, nothing written.")
         return
 
-    generator.reconstruct(build, commits, ingredients.identity, ingredients.signing)
     print(f"Committed to {build.target}.")

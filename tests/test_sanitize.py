@@ -205,6 +205,18 @@ def test_a_failing_sanitizer_stops_the_build(repo, tmp_path, capsys, sanitizer):
     assert "keep list resolved to nothing" in reported
 
 
+def test_a_stopped_build_prints_no_table(repo, tmp_path, capsys, sanitizer):
+    """A table without every hash would read as the whole build."""
+    sanitizer(REFUSE)
+    argv = ["generate", str(repo), str(tmp_path / "public"), "--commit", "--weed-out"]
+
+    assert main(argv) == EXIT_ERROR
+    printed = capsys.readouterr().out
+    assert "author" in printed
+    assert "v0.1.0" not in printed
+    assert "release" not in printed
+
+
 def test_a_missing_tar_is_a_readiness_failure(repo, tmp_path, capsys, monkeypatch):
     """Extraction is `git archive` piped into tar, so tar is an ingredient."""
     without(monkeypatch, "tar")
